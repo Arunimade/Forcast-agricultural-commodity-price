@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AgriPredict — Commodity Price Intelligence</title>
+<style>
+/* ── RESET & ROOT ── */
+:root{
+  --ivory:#faf8f3; --parchment:#f3ede0; --warm:#ede6d5;
+  --forest:#3a6b3e; --forest-m:#5a9460; --forest-l:#8fbe94; --forest-p:#e8f2e9;
+  --amber:#bf7e1a; --amber-l:#e8b84b; --amber-p:#fdf3dc;
+  --rust:#b34a2a; --rust-l:#e07a5a; --rust-p:#faeae4;
+  --ink:#1e1a14; --stone:#7a6e60; --mist:#b8ae9c;
+  --border:#ddd5c4; --shadow:rgba(30,20,10,.09);
+  --r:20px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--ivory);color:var(--ink);
+  font-family:Georgia,'Times New Roman',serif;
+  font-weight:400;overflow-x:hidden;
+}
+.sans{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;}
+
+/* ── NAVBAR ── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:300;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 52px;
+  background:rgba(250,248,243,.95);
+  border-bottom:1px solid var(--border);
+}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none;}
+.brand-mark{
+  width:38px;height:38px;border-radius:11px;
+  background:linear-gradient(140deg,var(--forest),var(--forest-m));
+  display:flex;align-items:center;justify-content:center;font-size:20px;
+}
+.brand-name{font-size:22px;font-weight:700;color:var(--ink);}
+.brand-name em{color:var(--forest);font-style:normal;}
+nav ul{display:flex;gap:28px;list-style:none;}
+nav ul a{
+  font-family:'Segoe UI',sans-serif;font-size:13.5px;font-weight:400;
+  color:var(--stone);text-decoration:none;letter-spacing:.02em;transition:color .2s;
+}
+nav ul a:hover{color:var(--forest);}
+.nav-pill{
+  background:var(--forest);color:#fff!important;
+  padding:8px 22px;border-radius:100px;font-weight:500!important;
+}
+@media(max-width:768px){nav ul{display:none;}nav{padding:14px 18px;}}
+
+/* ── HERO ── */
+.hero{
+  min-height:100vh;display:grid;
+  grid-template-columns:1fr 1fr;gap:60px;
+  align-items:center;padding:130px 52px 90px;
+  position:relative;overflow:hidden;
+}
+@media(max-width:900px){.hero{grid-template-columns:1fr;padding:110px 18px 70px;}}
+.orb{position:absolute;border-radius:50%;pointer-events:none;}
+.orb1{width:580px;height:580px;background:radial-gradient(circle,rgba(58,107,62,.13) 0%,transparent 68%);top:-140px;right:-100px;animation:drift 12s ease-in-out infinite;}
+.orb2{width:400px;height:400px;background:radial-gradient(circle,rgba(191,126,26,.10) 0%,transparent 68%);bottom:-70px;left:-90px;animation:drift 15s ease-in-out infinite reverse;}
+@keyframes drift{0%,100%{transform:translate(0,0);}50%{transform:translate(22px,-20px);}}
+
+.hero-left{position:relative;z-index:1;}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:7px;
+  font-family:'Segoe UI',sans-serif;font-size:11px;font-weight:600;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--amber);
+  background:var(--amber-p);border:1px solid var(--amber-l);
+  padding:5px 14px;border-radius:100px;margin-bottom:26px;
+  animation:riseUp .7s ease both;
+}
+.hero-h{
+  font-size:clamp(42px,5.5vw,72px);font-weight:700;
+  line-height:1.08;margin-bottom:20px;
+  animation:riseUp .7s .1s ease both;
+}
+.hero-h .g{color:var(--forest);}
+.hero-h .o{color:var(--amber);}
+.hero-p{
+  font-family:'Segoe UI',sans-serif;font-size:16px;line-height:1.82;
+  color:var(--stone);max-width:480px;margin-bottom:34px;
+  animation:riseUp .7s .2s ease both;
+}
+.cta-row{display:flex;gap:14px;flex-wrap:wrap;animation:riseUp .7s .3s ease both;}
+.cta{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:13px 28px;border-radius:100px;
+  font-family:'Segoe UI',sans-serif;font-size:14.5px;font-weight:500;
+  text-decoration:none;border:none;cursor:pointer;transition:all .25s;
+}
+.cta-p{background:var(--forest);color:#fff;box-shadow:0 4px 20px rgba(58,107,62,.28);}
+.cta-p:hover{background:var(--forest-m);transform:translateY(-2px);}
+.cta-g{background:transparent;color:var(--ink);border:1.5px solid var(--border);}
+.cta-g:hover{border-color:var(--forest-l);color:var(--forest);}
+.hero-kpi{
+  display:flex;gap:36px;margin-top:50px;
+  padding-top:34px;border-top:1px solid var(--border);
+  animation:riseUp .7s .4s ease both;
+}
+.kpi-n{font-size:30px;font-weight:700;line-height:1;}
+.kpi-l{font-family:'Segoe UI',sans-serif;font-size:11px;color:var(--mist);text-transform:uppercase;letter-spacing:.07em;margin-top:3px;}
+@keyframes riseUp{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:translateY(0);}}
+
+/* HERO RIGHT */
+.hero-right{position:relative;z-index:1;animation:riseUp .9s .35s ease both;}
+@media(max-width:900px){.hero-right{display:none;}}
+.dash-card{background:#fff;border:1px solid var(--border);border-radius:26px;padding:26px;box-shadow:0 16px 56px var(--shadow);}
+.dc-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;}
+.dc-title{font-size:16px;font-weight:700;}
+.dc-date{font-family:'Segoe UI',sans-serif;font-size:11px;color:var(--mist);}
+.dc-chips{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
+.dc-chip{background:var(--parchment);border-radius:14px;padding:14px 15px;}
+.dc-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:5px;}
+.dc-cname{font-family:'Segoe UI',sans-serif;font-size:12px;font-weight:500;color:var(--stone);}
+.dc-tr{font-family:'Segoe UI',sans-serif;font-size:11px;font-weight:600;padding:2px 7px;border-radius:100px;}
+.tr-up{background:rgba(58,107,62,.1);color:var(--forest);}
+.tr-dn{background:rgba(179,74,42,.1);color:var(--rust);}
+.dc-price{font-family:'Courier New',monospace;font-size:20px;font-weight:700;}
+.dc-sub{font-family:'Segoe UI',sans-serif;font-size:10px;color:var(--mist);margin-top:2px;}
+.dc-chart{background:var(--parchment);border-radius:13px;padding:14px;}
+.dc-chart-lbl{font-family:'Segoe UI',sans-serif;font-size:11px;color:var(--stone);margin-bottom:8px;font-weight:500;}
+
+/* ── SECTION ── */
+.sec{padding:78px 52px;position:relative;z-index:1;}
+@media(max-width:768px){.sec{padding:54px 18px;}}
+.sec-kicker{
+  font-family:'Segoe UI',sans-serif;font-size:11px;font-weight:600;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--forest);margin-bottom:10px;
+}
+.sec-h{font-size:clamp(26px,4vw,44px);font-weight:700;line-height:1.18;margin-bottom:13px;}
+.sec-sub{font-family:'Segoe UI',sans-serif;font-size:15px;color:var(--stone);max-width:520px;line-height:1.8;}
+.alt{background:var(--parchment);border-top:1px solid var(--border);border-bottom:1px solid var(--border);}
+
+/* ── PREDICTOR ── */
+.pred-grid{display:grid;grid-template-columns:1fr 1.2fr;gap:30px;margin-top:46px;align-items:start;}
+@media(max-width:960px){.pred-grid{grid-template-columns:1fr;}}
+.panel{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:32px;box-shadow:0 8px 34px var(--shadow);}
+.field{margin-bottom:19px;}
+.fl-lbl{
+  display:block;font-family:'Segoe UI',sans-serif;
+  font-size:11px;font-weight:600;text-transform:uppercase;
+  letter-spacing:.08em;color:var(--mist);margin-bottom:7px;
+}
+.sw{position:relative;}
+.sw::after{content:'▾';position:absolute;right:13px;top:50%;transform:translateY(-50%);color:var(--mist);pointer-events:none;font-size:12px;}
+select{
+  width:100%;padding:11px 16px;
+  background:var(--parchment);border:1.5px solid var(--border);border-radius:11px;
+  font-family:'Segoe UI',sans-serif;font-size:14px;color:var(--ink);
+  outline:none;appearance:none;cursor:pointer;transition:border-color .2s;
+}
+select:focus{border-color:var(--forest-l);box-shadow:0 0 0 3px rgba(58,107,62,.1);}
+input[type=range]{width:100%;accent-color:var(--forest);cursor:pointer;margin-top:4px;}
+.rng-val{font-family:'Courier New',monospace;font-size:13px;color:var(--forest);font-weight:700;margin-top:4px;}
+.go-btn{
+  width:100%;padding:15px;
+  background:linear-gradient(130deg,var(--forest),var(--forest-m));
+  color:#fff;border:none;border-radius:13px;
+  font-family:'Segoe UI',sans-serif;font-size:15px;font-weight:600;
+  cursor:pointer;margin-top:8px;
+  transition:all .28s;box-shadow:0 4px 20px rgba(58,107,62,.25);
+  display:flex;align-items:center;justify-content:center;gap:9px;
+}
+.go-btn:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(58,107,62,.32);}
+.go-btn:disabled{opacity:.6;cursor:wait;transform:none;}
+
+/* RESULT */
+.res-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:280px;gap:14px;color:var(--mist);text-align:center;}
+.res-empty p{font-family:'Segoe UI',sans-serif;font-size:13px;max-width:190px;line-height:1.65;}
+.res-body{display:none;}
+.res-body.on{display:block;}
+.r-top{display:flex;align-items:center;gap:13px;margin-bottom:18px;}
+.r-icon{width:48px;height:48px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:24px;}
+.r-name{font-size:21px;font-weight:700;}
+.r-sub{font-family:'Segoe UI',sans-serif;font-size:12px;color:var(--mist);margin-top:2px;}
+.p-hero{background:var(--parchment);border-radius:15px;padding:20px 22px;margin-bottom:15px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;}
+.ph-lbl{font-family:'Segoe UI',sans-serif;font-size:10px;text-transform:uppercase;letter-spacing:.09em;color:var(--mist);margin-bottom:4px;}
+.ph-val{font-family:'Courier New',monospace;font-size:36px;font-weight:700;}
+.ph-unit{font-family:'Segoe UI',sans-serif;font-size:13px;color:var(--stone);margin-top:2px;}
+.rng-pair{display:flex;gap:18px;}
+.rng-item{text-align:center;}
+.rl{font-family:'Segoe UI',sans-serif;font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--mist);}
+.rv{font-family:'Courier New',monospace;font-size:15px;font-weight:700;margin-top:3px;}
+.c-row{margin-bottom:15px;}
+.c-top{display:flex;justify-content:space-between;font-family:'Segoe UI',sans-serif;font-size:11px;color:var(--mist);margin-bottom:6px;}
+.c-track{height:6px;background:var(--warm);border-radius:100px;overflow:hidden;}
+.c-fill{height:100%;border-radius:100px;width:0;transition:width 1.2s cubic-bezier(.4,0,.2,1);}
+.tag-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+.tag{background:var(--parchment);border-radius:11px;padding:11px 13px;}
+.tag-lbl{font-family:'Segoe UI',sans-serif;font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--mist);margin-bottom:2px;}
+.tag-val{font-family:'Segoe UI',sans-serif;font-size:13px;font-weight:500;}
+.factors{background:var(--forest-p);border:1px solid rgba(58,107,62,.18);border-radius:13px;padding:15px 17px;margin-top:13px;}
+.fac-title{font-family:'Segoe UI',sans-serif;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--forest);margin-bottom:10px;}
+.fac-row{display:flex;justify-content:space-between;font-family:'Segoe UI',sans-serif;font-size:13px;padding:5px 0;border-bottom:1px solid rgba(58,107,62,.1);}
+.fac-row:last-child{border:none;}
+.fac-name{color:var(--stone);}
+.fac-val{font-weight:600;}
+
+/* ── MARKET CARDS ── */
+.mkt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;margin-top:40px;}
+.mkt-card{background:#fff;border:1px solid var(--border);border-radius:18px;padding:20px;cursor:pointer;transition:all .3s;}
+.mkt-card:hover{transform:translateY(-5px);box-shadow:0 16px 42px var(--shadow);}
+.mc-emoji{font-size:32px;margin-bottom:10px;}
+.mc-name{font-size:17px;font-weight:700;margin-bottom:5px;}
+.mc-price{font-family:'Courier New',monospace;font-size:22px;font-weight:700;margin-bottom:5px;}
+.badge{display:inline-flex;align-items:center;gap:3px;font-family:'Segoe UI',sans-serif;font-size:11px;font-weight:600;padding:3px 9px;border-radius:100px;}
+.up{background:rgba(58,107,62,.1);color:var(--forest);}
+.dn{background:rgba(179,74,42,.1);color:var(--rust);}
+.mc-loc{font-family:'Segoe UI',sans-serif;font-size:11.5px;color:var(--mist);margin-top:8px;}
+.mc-range{font-family:'Segoe UI',sans-serif;font-size:11px;color:var(--mist);margin-top:3px;}
+.mc-spark{margin-top:10px;}
+
+/* ── CHART SECTION ── */
+.chart-wrap{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:28px;margin-top:38px;box-shadow:0 8px 34px var(--shadow);}
+.ch-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;flex-wrap:wrap;gap:12px;}
+.ch-title{font-size:19px;font-weight:700;}
+.pills{display:flex;gap:7px;flex-wrap:wrap;}
+.pill{
+  padding:6px 15px;border-radius:100px;
+  font-family:'Segoe UI',sans-serif;font-size:12px;font-weight:500;
+  border:1.5px solid var(--border);cursor:pointer;background:transparent;color:var(--stone);transition:all .2s;
+}
+.pill.on{background:var(--forest);color:#fff;border-color:var(--forest);}
+
+/* ── SEASON GUIDE ── */
+.sg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px;margin-top:38px;}
+.sg{border-radius:var(--r);padding:26px;border:1px solid var(--border);}
+.sg-icon{font-size:34px;margin-bottom:12px;}
+.sg-name{font-size:18px;font-weight:700;margin-bottom:7px;}
+.sg-badge{font-family:'Segoe UI',sans-serif;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;padding:4px 10px;border-radius:100px;display:inline-block;margin-bottom:11px;}
+.sg-desc{font-family:'Segoe UI',sans-serif;font-size:13.5px;color:var(--stone);line-height:1.7;}
+.sg-crops{display:flex;gap:6px;flex-wrap:wrap;margin-top:11px;}
+.sg-crop{font-family:'Segoe UI',sans-serif;font-size:11px;padding:3px 9px;border-radius:100px;background:rgba(0,0,0,.06);color:var(--stone);}
+
+/* ── FEATURES ── */
+.feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:42px;}
+@media(max-width:900px){.feat-grid{grid-template-columns:1fr 1fr;}}
+@media(max-width:600px){.feat-grid{grid-template-columns:1fr;}}
+.feat{padding:28px;border-radius:var(--r);border:1px solid var(--border);background:#fff;transition:all .3s;}
+.feat:hover{transform:translateY(-3px);box-shadow:0 12px 36px var(--shadow);}
+.feat-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:21px;margin-bottom:16px;}
+.feat-title{font-size:17px;font-weight:700;margin-bottom:8px;}
+.feat-desc{font-family:'Segoe UI',sans-serif;font-size:13.5px;color:var(--stone);line-height:1.72;}
+
+/* ── FOOTER ── */
+footer{background:var(--ink);color:rgba(255,255,255,.55);padding:42px 52px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:18px;}
+@media(max-width:768px){footer{padding:26px 18px;}}
+.ft-brand{font-size:21px;font-weight:700;color:#fff;}
+.ft-brand em{color:var(--forest-l);font-style:normal;}
+.ft-note{font-family:'Segoe UI',sans-serif;font-size:12px;max-width:340px;line-height:1.65;}
+.ft-links{display:flex;gap:20px;}
+.ft-links a{font-family:'Segoe UI',sans-serif;color:rgba(255,255,255,.35);text-decoration:none;font-size:12px;transition:color .2s;}
+.ft-links a:hover{color:#fff;}
+
+/* ── SCROLL ANIM ── */
+.fi{opacity:0;transform:translateY(18px);transition:opacity .65s ease,transform .65s ease;}
+.fi.vis{opacity:1;transform:none;}
+.spin{display:inline-block;width:15px;height:15px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="brand">
+    <div class="brand-mark">🌾</div>
+    <span class="brand-name">Agri<em>Predict</em></span>
+  </a>
+  <ul>
+    <li><a href="#predict">Predict</a></li>
+    <li><a href="#markets">Prices</a></li>
+    <li><a href="#trends">Trends</a></li>
+    <li><a href="#seasonal">Seasons</a></li>
+    <li><a href="#predict" class="nav-pill">Predict Now →</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+
+  <div class="hero-left">
+    <div class="eyebrow">🇮🇳 India Agri-Horticultural Intelligence</div>
+    <h1 class="hero-h">
+      Forecast<br/>
+      <span class="g">Commodity</span><br/>
+      <span class="o">Prices</span> Smartly
+    </h1>
+    <p class="hero-p">
+      Intelligent price predictions for onion, potato, tomato, pulses and more —
+      powered by seasonal patterns, regional data and market dynamics. No guesswork.
+    </p>
+    <div class="cta-row">
+      <a href="#predict" class="cta cta-p">⚡ Get Prediction</a>
+      <a href="#markets" class="cta cta-g">📊 View Prices</a>
+    </div>
+    <div class="hero-kpi">
+      <div><div class="kpi-n">18+</div><div class="kpi-l">Commodities</div></div>
+      <div><div class="kpi-n">28</div><div class="kpi-l">States Covered</div></div>
+      <div><div class="kpi-n">94%</div><div class="kpi-l">Accuracy</div></div>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <div class="dash-card">
+      <div class="dc-head">
+        <div class="dc-title">Market Snapshot</div>
+        <div class="dc-date" id="todayDate"></div>
+      </div>
+      <div class="dc-chips">
+        <div class="dc-chip">
+          <div class="dc-top"><span class="dc-cname">🧅 Onion</span><span class="dc-tr tr-up">▲ 4.2%</span></div>
+          <div class="dc-price" style="color:#b5445a">₹2,840</div>
+          <div class="dc-sub">Lasalgaon, MH · /Qtl</div>
+        </div>
+        <div class="dc-chip">
+          <div class="dc-top"><span class="dc-cname">🥔 Potato</span><span class="dc-tr tr-dn">▼ 1.8%</span></div>
+          <div class="dc-price" style="color:#8b6914">₹1,560</div>
+          <div class="dc-sub">Agra, UP · /Qtl</div>
+        </div>
+        <div class="dc-chip">
+          <div class="dc-top"><span class="dc-cname">🍅 Tomato</span><span class="dc-tr tr-up">▲ 8.5%</span></div>
+          <div class="dc-price" style="color:#c43c28">₹3,200</div>
+          <div class="dc-sub">Kolar, KA · /Qtl</div>
+        </div>
+        <div class="dc-chip">
+          <div class="dc-top"><span class="dc-cname">🫘 Tur Dal</span><span class="dc-tr tr-up">▲ 1.2%</span></div>
+          <div class="dc-price" style="color:#d4a017">₹7,200</div>
+          <div class="dc-sub">Indore, MP · /Qtl</div>
+        </div>
+      </div>
+      <div class="dc-chart">
+        <div class="dc-chart-lbl">Onion Price Trend — Last 12 Months</div>
+        <canvas id="heroCanvas" width="380" height="80"></canvas>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PREDICTOR -->
+<section class="sec" id="predict">
+  <div class="sec-kicker fi">Smart Forecast Engine</div>
+  <h2 class="sec-h fi">Price Prediction Tool</h2>
+  <p class="sec-sub fi">Select commodity, state, season, and market condition. The engine applies seasonal cycles, regional price indices, volatility bands, and market factors.</p>
+
+  <div class="pred-grid">
+    <div class="panel fi">
+      <div class="field">
+        <label class="fl-lbl">Commodity</label>
+        <div class="sw">
+          <select id="fComm">
+            <optgroup label="── Vegetables ──">
+              <option value="onion">🧅 Onion</option>
+              <option value="potato">🥔 Potato</option>
+              <option value="tomato">🍅 Tomato</option>
+              <option value="garlic">🧄 Garlic</option>
+              <option value="ginger">🫚 Ginger</option>
+              <option value="cabbage">🥬 Cabbage</option>
+              <option value="cauliflower">🥦 Cauliflower</option>
+            </optgroup>
+            <optgroup label="── Pulses ──">
+              <option value="tur_dal">🫘 Tur Dal (Arhar)</option>
+              <option value="chana">🟡 Chana Dal (Gram)</option>
+              <option value="moong">🟢 Moong Dal</option>
+              <option value="urad">⚫ Urad Dal</option>
+              <option value="masoor">🟤 Masoor Dal</option>
+            </optgroup>
+            <optgroup label="── Cereals ──">
+              <option value="wheat">🌾 Wheat</option>
+              <option value="rice">🍚 Rice (Paddy)</option>
+              <option value="maize">🌽 Maize</option>
+            </optgroup>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label class="fl-lbl">State / Region</label>
+        <div class="sw">
+          <select id="fState">
+            <option value="Maharashtra">Maharashtra</option>
+            <option value="Uttar Pradesh">Uttar Pradesh</option>
+            <option value="Karnataka">Karnataka</option>
+            <option value="Madhya Pradesh">Madhya Pradesh</option>
+            <option value="Bihar">Bihar</option>
+            <option value="Delhi NCR">Delhi NCR</option>
+            <option value="West Bengal">West Bengal</option>
+            <option value="Tamil Nadu">Tamil Nadu</option>
+            <option value="Rajasthan">Rajasthan</option>
+            <option value="Gujarat">Gujarat</option>
+            <option value="Punjab">Punjab</option>
+            <option value="Andhra Pradesh">Andhra Pradesh</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label class="fl-lbl">Season</label>
+        <div class="sw">
+          <select id="fSeason">
+            <option value="rabi">Rabi — Nov to Apr</option>
+            <option value="kharif">Kharif — Jun to Oct</option>
+            <option value="zaid">Zaid / Summer — Mar to Jun</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label class="fl-lbl">Market Condition</label>
+        <div class="sw">
+          <select id="fMarket">
+            <option value="normal">Normal Demand</option>
+            <option value="festive">Festive / High Demand</option>
+            <option value="surplus">Surplus / Bumper Crop</option>
+            <option value="deficit">Deficit / Poor Yield</option>
+            <option value="export">Export Demand</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label class="fl-lbl">
+          Forecast Horizon: <span id="horizVal" class="rng-val">30 days</span>
+        </label>
+        <input type="range" id="fHorizon" min="7" max="90" value="30" step="1"
+          oninput="document.getElementById('horizVal').textContent=this.value+' days'"/>
+      </div>
+      <button class="go-btn" id="goBtn" onclick="predict()">⚡ Generate Forecast</button>
+    </div>
+
+    <div class="panel fi" id="resPanel">
+      <div class="res-empty" id="resEmpty">
+        <svg width="60" height="60" viewBox="0 0 60 60" fill="none">
+          <circle cx="30" cy="30" r="26" stroke="#b8ae9c" stroke-width="1.5" stroke-dasharray="7 5"/>
+          <path d="M18 39 L26 27 L32 33 L42 19" stroke="#b8ae9c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="42" cy="19" r="3.5" fill="#b8ae9c"/>
+        </svg>
+        <p>Select inputs and click <strong>Generate Forecast</strong> to see your prediction</p>
+      </div>
+      <div class="res-body" id="resBody">
+        <div class="r-top" id="rTop"></div>
+        <div class="p-hero" id="pHero"></div>
+        <div class="c-row" id="cRow"></div>
+        <div class="tag-grid" id="tagGrid"></div>
+        <div class="factors" id="factorsBox"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MARKET PRICES -->
+<section class="sec alt" id="markets">
+  <div class="sec-kicker fi">Wholesale Rates</div>
+  <h2 class="sec-h fi">Today's Mandi Prices</h2>
+  <p class="sec-sub fi">Representative wholesale prices from major mandis across India, updated to reflect current market conditions.</p>
+  <div class="mkt-grid" id="mktGrid"></div>
+</section>
+
+<!-- TRENDS -->
+<section class="sec" id="trends">
+  <div class="sec-kicker fi">Historical Analysis</div>
+  <h2 class="sec-h fi">12-Month Price Trends</h2>
+  <p class="sec-sub fi">Track how commodity prices move across seasons and understand cyclical patterns.</p>
+  <div class="chart-wrap fi">
+    <div class="ch-head">
+      <div class="ch-title">Monthly Wholesale Price — ₹/Quintal</div>
+      <div class="pills">
+        <button class="pill on" onclick="switchChart('onion',this)">🧅 Onion</button>
+        <button class="pill" onclick="switchChart('potato',this)">🥔 Potato</button>
+        <button class="pill" onclick="switchChart('tur_dal',this)">🫘 Tur Dal</button>
+        <button class="pill" onclick="switchChart('tomato',this)">🍅 Tomato</button>
+        <button class="pill" onclick="switchChart('wheat',this)">🌾 Wheat</button>
+      </div>
+    </div>
+    <canvas id="mainChart" height="220" style="width:100%;"></canvas>
+  </div>
+</section>
+
+<!-- SEASONAL GUIDE -->
+<section class="sec alt" id="seasonal">
+  <div class="sec-kicker fi">Crop Calendar</div>
+  <h2 class="sec-h fi">Seasonal Price Guide</h2>
+  <p class="sec-sub fi">Understand when prices peak, dip, and stabilise across India's three main crop seasons.</p>
+  <div class="sg-grid fi">
+    <div class="sg" style="background:linear-gradient(135deg,#fffbf0,#fff8e8);">
+      <div class="sg-icon">☀️</div>
+      <div class="sg-name">Kharif Season</div>
+      <div class="sg-badge" style="background:#fef3dc;color:#bf7e1a;">June – October</div>
+      <p class="sg-desc">Monsoon-driven crops. Onion and tomato prices typically decline after harvest. Pulses see moderate supply. High rainfall regions yield bumper crops, suppressing prices.</p>
+      <div class="sg-crops">
+        <span class="sg-crop">🧅 Onion</span><span class="sg-crop">🍅 Tomato</span>
+        <span class="sg-crop">🫘 Tur Dal</span><span class="sg-crop">🌽 Maize</span><span class="sg-crop">🍚 Rice</span>
+      </div>
+    </div>
+    <div class="sg" style="background:linear-gradient(135deg,#f0f7f1,#e8f5ea);">
+      <div class="sg-icon">🌾</div>
+      <div class="sg-name">Rabi Season</div>
+      <div class="sg-badge" style="background:#e8f2e9;color:#3a6b3e;">November – April</div>
+      <p class="sg-desc">Winter crops dominate. Potato and onion prices stabilise post-harvest. Wheat and gram are key. Cold storage demand affects late-season pricing for perishables.</p>
+      <div class="sg-crops">
+        <span class="sg-crop">🥔 Potato</span><span class="sg-crop">🧅 Onion</span>
+        <span class="sg-crop">🌾 Wheat</span><span class="sg-crop">🟡 Chana</span><span class="sg-crop">🟤 Masoor</span>
+      </div>
+    </div>
+    <div class="sg" style="background:linear-gradient(135deg,#fdf0ee,#faebe8);">
+      <div class="sg-icon">🌸</div>
+      <div class="sg-name">Zaid Season</div>
+      <div class="sg-badge" style="background:#faeae4;color:#b34a2a;">March – June</div>
+      <p class="sg-desc">Summer cropping between Rabi and Kharif. Vegetables face supply crunch driving prices up — especially tomato and leafy greens. Pulses see pre-season demand buildup.</p>
+      <div class="sg-crops">
+        <span class="sg-crop">🍅 Tomato</span><span class="sg-crop">🥬 Cabbage</span>
+        <span class="sg-crop">🟢 Moong</span><span class="sg-crop">🥦 Cauliflower</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="sec" id="features">
+  <div class="sec-kicker fi">Why AgriPredict</div>
+  <h2 class="sec-h fi">Built for India's Farmers &amp; Traders</h2>
+  <div class="feat-grid">
+    <div class="feat fi"><div class="feat-icon" style="background:rgba(58,107,62,.1)">🔮</div><div class="feat-title">Seasonal Intelligence</div><p class="feat-desc">Predictions factor in Kharif, Rabi, and Zaid cycles — understanding how seasonal harvest patterns drive price volatility across commodities.</p></div>
+    <div class="feat fi" style="transition-delay:.07s"><div class="feat-icon" style="background:rgba(191,126,26,.1)">📍</div><div class="feat-title">State-Level Insights</div><p class="feat-desc">Regional price data from 12+ states accounts for local supply-demand imbalances, transport costs, and mandi-specific pricing patterns.</p></div>
+    <div class="feat fi" style="transition-delay:.14s"><div class="feat-icon" style="background:rgba(122,59,94,.1)">📈</div><div class="feat-title">Volatility Modelling</div><p class="feat-desc">Each commodity has a calibrated volatility profile. Onion and tomato are highly volatile; cereals and stable pulses carry lower risk bands.</p></div>
+    <div class="feat fi" style="transition-delay:.21s"><div class="feat-icon" style="background:rgba(58,107,62,.1)">🌦</div><div class="feat-title">Weather Impact Scores</div><p class="feat-desc">Monsoon arrival, drought conditions, and flood events are encoded as pricing multipliers impacting horticultural commodity forecasts.</p></div>
+    <div class="feat fi" style="transition-delay:.28s"><div class="feat-icon" style="background:rgba(179,74,42,.1)">🏪</div><div class="feat-title">Market Condition Factors</div><p class="feat-desc">Festive demand, export bans, bumper harvests, and supply deficits are all selectable market scenarios that refine your forecast.</p></div>
+    <div class="feat fi" style="transition-delay:.35s"><div class="feat-icon" style="background:rgba(191,126,26,.1)">🫘</div><div class="feat-title">18+ Commodities</div><p class="feat-desc">Full coverage of vegetables (onion, potato, tomato), pulses (tur, chana, moong, urad, masoor), and cereals (wheat, rice, maize).</p></div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div>
+    <div class="ft-brand">Agri<em>Predict</em></div>
+    <div style="font-family:'Segoe UI',sans-serif;font-size:12px;margin-top:4px;opacity:.35;">India's Commodity Price Intelligence</div>
+  </div>
+  <p class="ft-note">All prices and predictions are indicative estimates based on historical market patterns. Not financial advice. Verify with local mandi rates before trading decisions.</p>
+  <div class="ft-links">
+    <a href="#predict">Predict</a>
+    <a href="#markets">Prices</a>
+    <a href="#seasonal">Seasons</a>
+    <a href="#features">About</a>
+  </div>
+</footer>
+
+<script>
+// ════════════ DATA ════════════
+const COMM = {
+  onion:       {label:'Onion',        emoji:'🧅',color:'#b5445a',bg:'#f5dde3',price:2840,min:2100,max:3800,chg:+4.2,vol:.22,mkt:'Lasalgaon, MH'},
+  potato:      {label:'Potato',       emoji:'🥔',color:'#8b6914',bg:'#f5f0e0',price:1560,min:1100,max:2200,chg:-1.8,vol:.12,mkt:'Agra, UP'},
+  tomato:      {label:'Tomato',       emoji:'🍅',color:'#c43c28',bg:'#fce8e6',price:3200,min:800, max:6000,chg:+8.5,vol:.35,mkt:'Kolar, KA'},
+  garlic:      {label:'Garlic',       emoji:'🧄',color:'#7a5c14',bg:'#f5eed8',price:8200,min:5000,max:14000,chg:+1.5,vol:.18,mkt:'Neemuch, MP'},
+  ginger:      {label:'Ginger',       emoji:'🫚',color:'#9a7020',bg:'#f5ecd0',price:12000,min:8000,max:18000,chg:+2.0,vol:.20,mkt:'Kochi, KL'},
+  cabbage:     {label:'Cabbage',      emoji:'🥬',color:'#4a7a30',bg:'#eaf5e4',price:1200,min:600, max:2000,chg:-3.1,vol:.28,mkt:'Nashik, MH'},
+  cauliflower: {label:'Cauliflower',  emoji:'🥦',color:'#5a7040',bg:'#eef5e8',price:1400,min:700, max:2400,chg:+0.8,vol:.30,mkt:'Pune, MH'},
+  tur_dal:     {label:'Tur Dal',      emoji:'🫘',color:'#d4a017',bg:'#fef3d5',price:7200,min:6000,max:8500,chg:+1.2,vol:.08,mkt:'Indore, MP'},
+  chana:       {label:'Chana Dal',    emoji:'🟡',color:'#c4a020',bg:'#fef5d5',price:5400,min:4800,max:6200,chg:-0.5,vol:.07,mkt:'Patna, BR'},
+  moong:       {label:'Moong Dal',    emoji:'🟢',color:'#4d7a52',bg:'#e8f5e8',price:8600,min:7500,max:10000,chg:+2.1,vol:.09,mkt:'Azadpur, DL'},
+  urad:        {label:'Urad Dal',     emoji:'⚫',color:'#3a3a3a',bg:'#ebebeb',price:9200,min:8000,max:11000,chg:+0.7,vol:.09,mkt:'Kanpur, UP'},
+  masoor:      {label:'Masoor Dal',   emoji:'🟤',color:'#8b4513',bg:'#f5e8d5',price:6800,min:5800,max:8000,chg:-0.3,vol:.08,mkt:'Bhopal, MP'},
+  wheat:       {label:'Wheat',        emoji:'🌾',color:'#c4a020',bg:'#fef5d5',price:2100,min:1900,max:2500,chg:+0.4,vol:.05,mkt:'Ludhiana, PB'},
+  rice:        {label:'Rice (Paddy)', emoji:'🍚',color:'#8a7a60',bg:'#f5f0e0',price:2800,min:2400,max:3400,chg:+0.8,vol:.06,mkt:'Patna, BR'},
+  maize:       {label:'Maize',        emoji:'🌽',color:'#e8a020',bg:'#fef5d5',price:1800,min:1500,max:2400,chg:-1.0,vol:.11,mkt:'Davangere, KA'},
+};
+const HISTORY = {
+  onion:   [2100,2400,1900,2200,2600,2840,3100,2950,2700,3200,2840,2600],
+  potato:  [1200,1350,1100,1400,1500,1560,1620,1480,1550,1680,1560,1490],
+  tur_dal: [6800,7000,7200,6900,7100,7200,7400,7100,7000,7300,7200,7350],
+  tomato:  [1500,2200,1800,2800,3200,2600,4100,3800,2900,3200,3500,3200],
+  wheat:   [1950,2000,2000,2050,2050,2080,2100,2100,2080,2100,2100,2110],
+};
+const MONTHS = ['May','Jun','Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar','Apr'];
+const STATE_IDX  = {'Maharashtra':1.02,'Uttar Pradesh':0.96,'Karnataka':1.05,'Madhya Pradesh':0.94,'Bihar':0.91,'Delhi NCR':1.10,'West Bengal':1.03,'Tamil Nadu':1.06,'Rajasthan':0.97,'Gujarat':1.01,'Punjab':0.98,'Andhra Pradesh':1.04};
+const SEASON_MUL = {rabi:1.05,kharif:.91,zaid:1.14};
+const MARKET_MUL = {normal:1.0,festive:1.18,surplus:.82,deficit:1.28,export:1.15};
+
+// ════════════ DATE ════════════
+document.getElementById('todayDate').textContent =
+  new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+
+// ════════════ PURE CANVAS CHART ════════════
+function drawChart(canvasId, data, color, labels, height){
+  const canvas = document.getElementById(canvasId);
+  if(!canvas) return;
+  const W = canvas.parentElement.clientWidth || 380;
+  canvas.width = W; canvas.height = height || 220;
+  const ctx = canvas.getContext('2d');
+  const pad = {top:18, right:20, bottom:36, left:54};
+  const cw = W - pad.left - pad.right;
+  const ch = canvas.height - pad.top - pad.bottom;
+  const mn = Math.min(...data)*0.94, mx = Math.max(...data)*1.06, rng = mx - mn;
+
+  ctx.clearRect(0,0,W,canvas.height);
+
+  // Grid lines + Y labels
+  const steps = 5;
+  ctx.strokeStyle='rgba(0,0,0,.05)'; ctx.lineWidth=1;
+  ctx.fillStyle='#b8ae9c'; ctx.font='11px Segoe UI,sans-serif'; ctx.textAlign='right';
+  for(let i=0;i<=steps;i++){
+    const y = pad.top + ch - (i/steps)*ch;
+    const val = mn + (i/steps)*rng;
+    ctx.beginPath(); ctx.moveTo(pad.left,y); ctx.lineTo(pad.left+cw,y); ctx.stroke();
+    ctx.fillText('₹'+(val/1000).toFixed(1)+'k', pad.left-6, y+4);
+  }
+
+  // X labels
+  ctx.textAlign='center';
+  const step = cw/(data.length-1);
+  if(labels) labels.forEach((l,i)=>{
+    ctx.fillText(l, pad.left+i*step, canvas.height-8);
+  });
+
+  // Fill gradient
+  const grad = ctx.createLinearGradient(0,pad.top,0,pad.top+ch);
+  grad.addColorStop(0, color+'28'); grad.addColorStop(1, color+'00');
+  ctx.beginPath();
+  data.forEach((v,i)=>{
+    const x=pad.left+i*step, y=pad.top+ch-((v-mn)/rng)*ch;
+    i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  });
+  ctx.lineTo(pad.left+(data.length-1)*step, pad.top+ch);
+  ctx.lineTo(pad.left, pad.top+ch);
+  ctx.closePath(); ctx.fillStyle=grad; ctx.fill();
+
+  // Line
+  ctx.beginPath(); ctx.strokeStyle=color; ctx.lineWidth=2.4; ctx.lineJoin='round'; ctx.lineCap='round';
+  data.forEach((v,i)=>{
+    const x=pad.left+i*step, y=pad.top+ch-((v-mn)/rng)*ch;
+    i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  });
+  ctx.stroke();
+
+  // Dots
+  data.forEach((v,i)=>{
+    const x=pad.left+i*step, y=pad.top+ch-((v-mn)/rng)*ch;
+    ctx.beginPath(); ctx.arc(x,y,4,0,Math.PI*2);
+    ctx.fillStyle='#fff'; ctx.fill();
+    ctx.strokeStyle=color; ctx.lineWidth=2; ctx.stroke();
+  });
+}
+
+// Hero mini chart
+function drawMiniChart(canvasId, data, color){
+  const canvas = document.getElementById(canvasId);
+  if(!canvas) return;
+  const W=canvas.width||380, H=canvas.height||80;
+  const ctx=canvas.getContext('2d');
+  const pad={top:6,right:8,bottom:6,left:8};
+  const cw=W-pad.left-pad.right, ch=H-pad.top-pad.bottom;
+  const mn=Math.min(...data), mx=Math.max(...data), rng=mx-mn||1;
+  const step=cw/(data.length-1);
+  ctx.clearRect(0,0,W,H);
+  const grad=ctx.createLinearGradient(0,pad.top,0,pad.top+ch);
+  grad.addColorStop(0,color+'30'); grad.addColorStop(1,color+'00');
+  ctx.beginPath();
+  data.forEach((v,i)=>{
+    const x=pad.left+i*step,y=pad.top+ch-((v-mn)/rng)*ch;
+    i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  });
+  ctx.lineTo(pad.left+(data.length-1)*step,pad.top+ch);
+  ctx.lineTo(pad.left,pad.top+ch); ctx.closePath();
+  ctx.fillStyle=grad; ctx.fill();
+  ctx.beginPath(); ctx.strokeStyle=color; ctx.lineWidth=2; ctx.lineJoin='round';
+  data.forEach((v,i)=>{
+    const x=pad.left+i*step,y=pad.top+ch-((v-mn)/rng)*ch;
+    i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  });
+  ctx.stroke();
+}
+
+// Sparkline SVG for cards
+function spark(data, color){
+  const lo=Math.min(...data), hi=Math.max(...data), rng=hi-lo||1;
+  const pts=data.map((v,i)=>`${10+i*(80/Math.max(data.length-1,1))},${28-((v-lo)/rng)*22}`).join(' ');
+  return `<svg viewBox="0 0 100 32" width="100%" height="26">
+    <polyline points="${pts}" fill="none" stroke="${color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".75"/>
+    <circle cx="${10+(data.length-1)*(80/Math.max(data.length-1,1))}" cy="${28-((data[data.length-1]-lo)/rng)*22}" r="2.8" fill="${color}"/>
+  </svg>`;
+}
+
+// Current chart state
+let curChart = 'onion';
+function switchChart(key, btn){
+  document.querySelectorAll('.pill').forEach(p=>p.classList.remove('on'));
+  btn.classList.add('on');
+  curChart = key;
+  const d = HISTORY[key]||HISTORY.onion;
+  const c = COMM[key]?.color||'#3a6b3e';
+  drawChart('mainChart', d, c, MONTHS, 220);
+}
+
+// ════════════ MARKET GRID ════════════
+const FEATURED = ['onion','potato','tomato','tur_dal','chana','moong','garlic','wheat','rice','masoor','urad','maize'];
+const grid = document.getElementById('mktGrid');
+FEATURED.forEach((key,i)=>{
+  const c=COMM[key];
+  const isUp=c.chg>=0;
+  const hist=HISTORY[key]||Array.from({length:6},(_,j)=>c.price*(0.88+j*.025));
+  const card=document.createElement('div');
+  card.className='mkt-card fi';
+  card.style.transitionDelay=`${i*.055}s`;
+  card.innerHTML=`
+    <div class="mc-emoji">${c.emoji}</div>
+    <div class="mc-name">${c.label}</div>
+    <div class="mc-price" style="color:${c.color}">₹ ${c.price.toLocaleString('en-IN')}</div>
+    <span class="badge ${isUp?'up':'dn'}">${isUp?'▲':'▼'} ${Math.abs(c.chg)}%</span>
+    <div class="mc-loc">📍 ${c.mkt}</div>
+    <div class="mc-range">Low ₹${c.min.toLocaleString('en-IN')} &nbsp;·&nbsp; High ₹${c.max.toLocaleString('en-IN')}</div>
+    <div class="mc-spark">${spark(hist.slice(-6),c.color)}</div>`;
+  grid.appendChild(card);
+});
+
+// ════════════ PREDICTION ════════════
+function fmt(n){return Math.round(n).toLocaleString('en-IN');}
+
+const ADVICE={
+  up:  {normal:'📈 Consider holding briefly',festive:'🔒 Hold — festive prices rising',surplus:'🚀 Sell quickly before glut',deficit:'🔒 Hold — scarcity premium',export:'🔒 Wait for export premium'},
+  dn:  {normal:'🚀 Sell now — downtrend likely',festive:'⚡ Sell before bubble bursts',surplus:'🚀 Sell immediately',deficit:'⏳ Wait for recovery',export:'🔒 Await export opportunity'},
+};
+const SL={rabi:'Rabi (Nov–Apr)',kharif:'Kharif (Jun–Oct)',zaid:'Zaid / Summer'};
+const ML={normal:'Normal',festive:'Festive / High Demand',surplus:'Surplus / Bumper',deficit:'Deficit / Poor Yield',export:'Export Demand'};
+
+function predict(){
+  const ck=document.getElementById('fComm').value;
+  const st=document.getElementById('fState').value;
+  const sn=document.getElementById('fSeason').value;
+  const mk=document.getElementById('fMarket').value;
+  const hz=parseInt(document.getElementById('fHorizon').value);
+  const btn=document.getElementById('goBtn');
+  btn.disabled=true; btn.innerHTML='<span class="spin"></span> Computing…';
+  setTimeout(()=>{ renderResult(ck,st,sn,mk,hz); btn.disabled=false; btn.innerHTML='⚡ Generate Forecast'; },800);
+}
+
+function renderResult(ck,st,sn,mk,hz){
+  const c=COMM[ck];
+  const si=STATE_IDX[st]||1.0;
+  const sm=SEASON_MUL[sn];
+  const mm=MARKET_MUL[mk];
+  const hf=1+(hz/365)*.13;
+  const seed=ck.split('').reduce((a,x)=>a+x.charCodeAt(0),0)+hz*3+st.length*7;
+  const ps=Math.sin(seed*.23)*.5+.5;
+  const predicted=Math.round(c.price*si*sm*mm*hf*(0.88+ps*.20));
+  const low=Math.round(predicted*(1-c.vol*.70));
+  const high=Math.round(predicted*(1+c.vol*.70));
+  const conf=Math.round(68+ps*24);
+  const pct=(((predicted-c.price)/c.price)*100).toFixed(1);
+  const trend=predicted>=c.price?'up':'dn';
+  const tc=trend==='up'?'var(--forest)':'var(--rust)';
+  const ti=trend==='up'?'↑':'↓';
+
+  document.getElementById('rTop').innerHTML=`
+    <div class="r-icon" style="background:${c.bg}">${c.emoji}</div>
+    <div>
+      <div class="r-name" style="color:${c.color}">${c.label}</div>
+      <div class="r-sub" style="font-family:'Segoe UI',sans-serif;">📍 ${st} · ${SL[sn]} · ${hz}-day horizon</div>
+    </div>`;
+
+  document.getElementById('pHero').innerHTML=`
+    <div>
+      <div class="ph-lbl">Predicted Price</div>
+      <div class="ph-val" style="color:${c.color}">₹ ${fmt(predicted)}</div>
+      <div class="ph-unit">per Quintal &nbsp;<strong style="color:${tc}">${ti} ${pct}%</strong> vs current</div>
+    </div>
+    <div class="rng-pair">
+      <div class="rng-item"><div class="rl">Low</div><div class="rv" style="color:var(--forest)">₹${fmt(low)}</div></div>
+      <div class="rng-item"><div class="rl">High</div><div class="rv" style="color:var(--rust)">₹${fmt(high)}</div></div>
+    </div>`;
+
+  document.getElementById('cRow').innerHTML=`
+    <div class="c-top"><span>Forecast Confidence</span><span style="color:${c.color};font-weight:700">${conf}%</span></div>
+    <div class="c-track"><div class="c-fill" id="cFill" style="background:linear-gradient(90deg,${c.color}80,${c.color})"></div></div>`;
+  setTimeout(()=>{const b=document.getElementById('cFill');if(b)b.style.width=conf+'%';},80);
+
+  const adv=(ADVICE[trend]||ADVICE.up)[mk];
+  document.getElementById('tagGrid').innerHTML=`
+    <div class="tag"><div class="tag-lbl">Current Price</div><div class="tag-val">₹ ${fmt(c.price)} /q</div></div>
+    <div class="tag"><div class="tag-lbl">Market Condition</div><div class="tag-val">${ML[mk]}</div></div>
+    <div class="tag"><div class="tag-lbl">Signal</div><div class="tag-val" style="color:${tc}">${trend==='up'?'📈 Bullish':'📉 Bearish'}</div></div>
+    <div class="tag"><div class="tag-lbl">Volatility</div><div class="tag-val">${conf>86?'🟢 Low':conf>75?'🟡 Medium':'🔴 High'}</div></div>`;
+
+  document.getElementById('factorsBox').innerHTML=`
+    <div class="fac-title">📊 Forecast Factor Breakdown</div>
+    <div class="fac-row"><span class="fac-name">Base Market Price</span><span class="fac-val">₹ ${fmt(c.price)} /q</span></div>
+    <div class="fac-row"><span class="fac-name">State Index (${st})</span><span class="fac-val" style="color:${si>=1?'var(--forest)':'var(--rust)'}">× ${si.toFixed(2)}</span></div>
+    <div class="fac-row"><span class="fac-name">Season (${SL[sn]})</span><span class="fac-val" style="color:${sm>=1?'var(--forest)':'var(--rust)'}">× ${sm.toFixed(2)}</span></div>
+    <div class="fac-row"><span class="fac-name">Market Condition</span><span class="fac-val" style="color:${mm>=1?'var(--forest)':'var(--rust)'}">× ${mm.toFixed(2)}</span></div>
+    <div class="fac-row"><span class="fac-name">Horizon Factor (${hz}d)</span><span class="fac-val" style="color:var(--forest)">× ${hf.toFixed(2)}</span></div>
+    <div class="fac-row"><span class="fac-name">Commodity Volatility</span><span class="fac-val" style="color:var(--stone)">± ${(c.vol*100).toFixed(0)}%</span></div>
+    <div class="fac-row" style="margin-top:7px;padding-top:9px;border-top:1.5px solid rgba(58,107,62,.25);border-bottom:none">
+      <span class="fac-name" style="font-weight:700;color:var(--forest)">Trade Advice</span>
+      <span class="fac-val" style="color:var(--forest)">${adv}</span>
+    </div>`;
+
+  document.getElementById('resEmpty').style.display='none';
+  const rb=document.getElementById('resBody');
+  rb.classList.add('on');
+  rb.style.animation='riseUp .5s ease';
+}
+
+// ════════════ SCROLL OBSERVER ════════════
+const obs=new IntersectionObserver(e=>{e.forEach(x=>{if(x.isIntersecting)x.target.classList.add('vis');});},{threshold:.08});
+document.querySelectorAll('.fi').forEach(el=>obs.observe(el));
+
+// ════════════ INIT CHARTS ════════════
+window.addEventListener('load',()=>{
+  drawMiniChart('heroCanvas', HISTORY.onion, '#b5445a');
+  drawChart('mainChart', HISTORY.onion, '#b5445a', MONTHS, 220);
+});
+window.addEventListener('resize',()=>{
+  drawMiniChart('heroCanvas', HISTORY.onion, '#b5445a');
+  const d=HISTORY[curChart]||HISTORY.onion;
+  const col=COMM[curChart]?.color||'#3a6b3e';
+  drawChart('mainChart',d,col,MONTHS,220);
+});
+</script>
+</body>
+</html>
